@@ -1,0 +1,19 @@
+# Dependencias y builds
+node_modules/
+dist/
+
+# Variables de entorno locales (nunca subir secretos)
+.env
+.env.local
+.env.*.local
+backend/.env
+frontend/.env
+
+# Logs y archivos temporales
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Archivo fuente original de prototipo local
+Check-in de Guardia (Copy).html

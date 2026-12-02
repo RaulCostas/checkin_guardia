@@ -1,0 +1,110 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+@import "tailwindcss";
+
+.ckg-root {
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: light;
+  -webkit-font-smoothing: antialiased;
+}
+
+.ckg-display {
+  font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.ckg-root :focus-visible {
+  outline: 3px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+@keyframes ckg-ecg {
+  from {
+    stroke-dashoffset: 1400;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.ckg-ecg {
+  stroke-dasharray: 1400;
+  animation: ckg-ecg 3.4s ease-out forwards;
+}
+
+@keyframes ckg-pop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.ckg-pop {
+  animation: ckg-pop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+@keyframes ckg-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ckg-in {
+  animation: ckg-in 0.35s ease-out both;
+}
+
+@keyframes ckg-charge {
+  to {
+    background-position: 40px 0;
+  }
+}
+
+.ckg-charge {
+  background-image: linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.28) 25%,
+    transparent 25%,
+    transparent 50%,
+    rgba(255, 255, 255, 0.28) 50%,
+    rgba(255, 255, 255, 0.28) 75%,
+    transparent 75%
+  );
+  background-size: 20px 20px;
+  animation: ckg-charge 1s linear infinite;
+}
+
+.ckg-breath {
+  transition-property: transform;
+  transition-timing-function: ease-in-out;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ckg-ecg,
+  .ckg-pop,
+  .ckg-in,
+  .ckg-charge {
+    animation: none !important;
+  }
+  .ckg-ecg {
+    stroke-dashoffset: 0;
+  }
+  .ckg-breath {
+    transition: none !important;
+  }
+}
