@@ -64,8 +64,8 @@ export function BarraProgreso({
             className="h-2 w-1 rounded-r bg-white/70"
             aria-hidden="true"
           />
-          <span className="w-24 text-right text-xs font-semibold text-white/90">
-            {respondidas} de {TOTAL_PREGUNTAS} · {pct}%
+          <span className="shrink-0 whitespace-nowrap text-right text-xs font-semibold tabular-nums text-white/90">
+            {respondidas}/{TOTAL_PREGUNTAS} · {pct}%
           </span>
         </div>
       </div>

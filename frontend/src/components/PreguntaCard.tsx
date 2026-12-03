@@ -66,7 +66,7 @@ export function PreguntaCard({
           </p>
         )}
 
-        <h3 className="ckg-display mt-3 text-2xl font-bold leading-snug text-slate-900 sm:text-3xl">
+        <h3 className="ckg-display mt-3 text-xl font-bold leading-snug text-slate-900 sm:text-3xl">
           {pregunta.texto}
         </h3>
         {pregunta.nota && (

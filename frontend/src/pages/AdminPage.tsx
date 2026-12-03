@@ -21,6 +21,7 @@ import {
 import { fechaLimaArchivo, formatearFecha } from '../utils/scoring';
 
 const STORAGE_KEY = 'ckg_admin_token';
+const POR_PAGINA = 10;
 
 const RIESGO_BADGE: Record<RiesgoCsv, string> = {
   Bajo: 'bg-emerald-100 text-emerald-800',
@@ -94,6 +95,8 @@ export function AdminPage() {
   const [registros, setRegistros] = useState<CheckinGuardiaRecord[]>([]);
   const [busqueda, setBusqueda] = useState('');
   const [filtroPrioridad, setFiltroPrioridad] = useState('TODAS');
+  const [ordenFecha, setOrdenFecha] = useState<'desc' | 'asc'>('desc');
+  const [paginaActual, setPaginaActual] = useState(1);
   const [expandidoId, setExpandidoId] = useState<string | null>(null);
   const [mostrarEstadisticas, setMostrarEstadisticas] = useState(true);
 
@@ -149,7 +152,7 @@ export function AdminPage() {
 
   const filtrados = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
-    return registros.filter((r) => {
+    const lista = registros.filter((r) => {
       if (
         filtroPrioridad !== 'TODAS' &&
         !r.prioridadClinica.startsWith(filtroPrioridad)
@@ -165,7 +168,40 @@ export function AdminPage() {
         r.anioResidencia.toLowerCase().includes(q)
       );
     });
-  }, [registros, busqueda, filtroPrioridad]);
+
+    return [...lista].sort((a, b) => {
+      const ta = new Date(a.createdAt).getTime();
+      const tb = new Date(b.createdAt).getTime();
+      return ordenFecha === 'desc' ? tb - ta : ta - tb;
+    });
+  }, [registros, busqueda, filtroPrioridad, ordenFecha]);
+
+  const totalPaginas = Math.max(1, Math.ceil(filtrados.length / POR_PAGINA));
+  const paginaSegura = Math.min(paginaActual, totalPaginas);
+
+  useEffect(() => {
+    setPaginaActual(1);
+  }, [busqueda, filtroPrioridad, ordenFecha]);
+
+  const indiceInicio = (paginaSegura - 1) * POR_PAGINA;
+  const paginados = useMemo(
+    () => filtrados.slice(indiceInicio, indiceInicio + POR_PAGINA),
+    [filtrados, indiceInicio],
+  );
+
+  const paginasVisibles = useMemo(() => {
+    if (totalPaginas <= 5) {
+      return Array.from({ length: totalPaginas }, (_, i) => i + 1);
+    }
+    const set = new Set<number>([
+      1,
+      totalPaginas,
+      paginaSegura,
+      Math.max(1, paginaSegura - 1),
+      Math.min(totalPaginas, paginaSegura + 1),
+    ]);
+    return Array.from(set).sort((a, b) => a - b);
+  }, [totalPaginas, paginaSegura]);
 
   const resumen = useMemo(() => {
     const total = registros.length;
@@ -257,27 +293,27 @@ export function AdminPage() {
   }
 
   return (
-    <div className="ckg-root min-h-screen bg-slate-100 text-slate-800">
+    <div className="ckg-root min-h-screen overflow-x-hidden bg-slate-100 text-slate-800">
       <header className="bg-gradient-to-r from-blue-950 via-blue-900 to-blue-800 text-white shadow-lg">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 text-cyan-300 ring-1 ring-white/20">
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-5">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-cyan-300 ring-1 ring-white/20 sm:h-11 sm:w-11">
               <IconTabla className="h-5 w-5" />
             </div>
-            <div>
-              <h1 className="ckg-display text-xl font-extrabold sm:text-2xl">
+            <div className="min-w-0">
+              <h1 className="ckg-display truncate text-lg font-extrabold sm:text-2xl">
                 Panel Clínico · Check-in de Guardia
               </h1>
-              <p className="text-xs text-cyan-200">
+              <p className="truncate text-xs text-cyan-200">
                 Hospital Nacional PNP “Luis N. Sáenz” · Registros confidenciales
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Link
               to="/"
-              className="rounded-xl bg-white/10 px-3.5 py-2 text-sm font-medium text-white ring-1 ring-white/20 hover:bg-white/20"
+              className="flex-1 rounded-xl bg-white/10 px-3 py-2 text-center text-xs font-medium text-white ring-1 ring-white/20 hover:bg-white/20 sm:flex-none sm:px-3.5 sm:text-sm"
             >
               Ir al test
             </Link>
@@ -285,14 +321,14 @@ export function AdminPage() {
               type="button"
               onClick={() => void cargarDatos(token)}
               disabled={cargando}
-              className="rounded-xl bg-white/10 px-3.5 py-2 text-sm font-medium text-white ring-1 ring-white/20 hover:bg-white/20 cursor-pointer"
+              className="flex-1 rounded-xl bg-white/10 px-3 py-2 text-center text-xs font-medium text-white ring-1 ring-white/20 hover:bg-white/20 sm:flex-none sm:px-3.5 sm:text-sm cursor-pointer"
             >
               {cargando ? 'Actualizando…' : 'Actualizar'}
             </button>
             <button
               type="button"
               onClick={handleLogout}
-              className="rounded-xl bg-rose-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-rose-700 cursor-pointer"
+              className="flex-1 rounded-xl bg-rose-600 px-3 py-2 text-center text-xs font-semibold text-white hover:bg-rose-700 sm:flex-none sm:px-3.5 sm:text-sm cursor-pointer"
             >
               Cerrar sesión
             </button>
@@ -300,38 +336,38 @@ export function AdminPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+      <main className="mx-auto max-w-7xl space-y-5 px-3 py-5 sm:space-y-6 sm:px-6 sm:py-6">
         {/* Tarjetas resumen */}
-        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+        <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-5">
             <p className="text-xs font-semibold text-slate-500">
               Total check-ins
             </p>
-            <p className="ckg-display mt-1 text-3xl font-extrabold text-slate-900">
+            <p className="ckg-display mt-1 text-2xl font-extrabold text-slate-900 sm:text-3xl">
               {resumen.total}
             </p>
           </div>
-          <div className="rounded-2xl bg-rose-50 p-5 shadow-sm ring-1 ring-rose-200">
+          <div className="rounded-2xl bg-rose-50 p-4 shadow-sm ring-1 ring-rose-200 sm:p-5">
             <p className="text-xs font-semibold text-rose-700">
               P1 · Urgente (Ítem 9+)
             </p>
-            <p className="ckg-display mt-1 text-3xl font-extrabold text-rose-700">
+            <p className="ckg-display mt-1 text-2xl font-extrabold text-rose-700 sm:text-3xl">
               {resumen.p1}
             </p>
           </div>
-          <div className="rounded-2xl bg-orange-50 p-5 shadow-sm ring-1 ring-orange-200">
+          <div className="rounded-2xl bg-orange-50 p-4 shadow-sm ring-1 ring-orange-200 sm:p-5">
             <p className="text-xs font-semibold text-orange-800">
               P2 · Prioridad Alta
             </p>
-            <p className="ckg-display mt-1 text-3xl font-extrabold text-orange-800">
+            <p className="ckg-display mt-1 text-2xl font-extrabold text-orange-800 sm:text-3xl">
               {resumen.p2}
             </p>
           </div>
-          <div className="rounded-2xl bg-amber-50 p-5 shadow-sm ring-1 ring-amber-200">
+          <div className="rounded-2xl bg-amber-50 p-4 shadow-sm ring-1 ring-amber-200 sm:p-5">
             <p className="text-xs font-semibold text-amber-800">
               P3 · Seguimiento Moderado
             </p>
-            <p className="ckg-display mt-1 text-3xl font-extrabold text-amber-800">
+            <p className="ckg-display mt-1 text-2xl font-extrabold text-amber-800 sm:text-3xl">
               {resumen.p3}
             </p>
           </div>
@@ -395,9 +431,18 @@ export function AdminPage() {
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
+                onClick={() =>
+                  setOrdenFecha((prev) => (prev === 'desc' ? 'asc' : 'desc'))
+                }
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 lg:hidden cursor-pointer"
+              >
+                Fecha {ordenFecha === 'desc' ? '↓ DESC' : '↑ ASC'}
+              </button>
+              <button
+                type="button"
                 onClick={() => imprimirTabla(filtrados)}
                 disabled={filtrados.length === 0}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 sm:px-3.5 cursor-pointer"
               >
                 <IconImpresora className="h-4 w-4" /> Imprimir tabla
               </button>
@@ -405,7 +450,7 @@ export function AdminPage() {
                 type="button"
                 onClick={() => exportarTablaPdf(filtrados)}
                 disabled={filtrados.length === 0}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-rose-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-800 disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-rose-700 px-3 py-2 text-xs font-semibold text-white hover:bg-rose-800 disabled:opacity-50 sm:px-3.5 cursor-pointer"
               >
                 <IconPdf className="h-4 w-4" /> Exportar PDF
               </button>
@@ -413,7 +458,7 @@ export function AdminPage() {
                 type="button"
                 onClick={exportarExcel}
                 disabled={filtrados.length === 0}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50 sm:px-3.5 cursor-pointer"
               >
                 <IconDescargar className="h-4 w-4" /> Exportar Excel
               </button>
@@ -427,11 +472,180 @@ export function AdminPage() {
                 : 'No se encontraron registros que coincidan con el filtro aplicado.'}
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+              {/* Vista tarjetas para móviles y tabletas (< lg) */}
+              <div className="divide-y divide-slate-200 lg:hidden">
+                {paginados.map((r, idx) => {
+                  const abierto = expandidoId === r.id;
+                  const numeroFila = indiceInicio + idx + 1;
+                  return (
+                    <article key={r.id} className="space-y-3 p-4">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-slate-100 px-1.5 font-mono text-xs font-bold text-slate-600">
+                            #{numeroFila}
+                          </span>
+                          <span className="font-mono text-xs text-slate-500">
+                            {formatearFecha(new Date(r.createdAt))}
+                          </span>
+                        </div>
+                        <span
+                          className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold ${prioridadBadge(r.prioridadClinica)}`}
+                        >
+                          {r.prioridadClinica}
+                        </span>
+                      </div>
+
+                      <div>
+                        <p className="text-sm font-bold text-slate-900">
+                          {r.nombresApellidos}
+                        </p>
+                        <p className="text-xs text-slate-500">
+                          DNI {r.dni} · {r.edad} años · {r.anioResidencia}
+                        </p>
+                        <p className="mt-1 text-xs font-medium text-slate-700">
+                          {r.especialidad}
+                        </p>
+                        <p className="text-xs text-slate-500">{r.universidad}</p>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-1.5 text-xs sm:grid-cols-5">
+                        <div className="flex items-center justify-between rounded-xl bg-slate-50 px-2.5 py-1.5 sm:flex-col sm:items-center sm:gap-1">
+                          <span className="text-[11px] text-slate-500">Estrés</span>
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${RIESGO_BADGE[r.riesgoEstres]}`}
+                          >
+                            {r.puntajeEstres}/16
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between rounded-xl bg-slate-50 px-2.5 py-1.5 sm:flex-col sm:items-center sm:gap-1">
+                          <span className="text-[11px] text-slate-500">Ansiedad</span>
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${RIESGO_BADGE[r.riesgoAnsiedad]}`}
+                          >
+                            {r.puntajeAnsiedad}/6
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between rounded-xl bg-slate-50 px-2.5 py-1.5 sm:flex-col sm:items-center sm:gap-1">
+                          <span className="text-[11px] text-slate-500">Ánimo</span>
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${RIESGO_BADGE[r.riesgoAnimo]}`}
+                          >
+                            {r.puntajeDepresion}/6
+                            {r.alertaRiesgoSuicida ? ' · Í9+' : ''}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between rounded-xl bg-slate-50 px-2.5 py-1.5 sm:flex-col sm:items-center sm:gap-1">
+                          <span className="text-[11px] text-slate-500">Burnout</span>
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${RIESGO_BADGE[r.riesgoBurnout]}`}
+                          >
+                            {r.puntajeBurnout}/12
+                          </span>
+                        </div>
+                        <div className="col-span-2 flex items-center justify-between rounded-xl bg-slate-50 px-2.5 py-1.5 sm:col-span-1 sm:flex-col sm:items-center sm:gap-1">
+                          <span className="text-[11px] text-slate-500">Consumo</span>
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${RIESGO_BADGE[r.riesgoConsumo]}`}
+                          >
+                            {r.puntajeConsumo}/12
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => imprimirRegistro(r)}
+                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                        >
+                          <IconImpresora className="h-3.5 w-3.5" /> Imprimir
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => exportarRegistroPdf(r)}
+                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 ring-1 ring-rose-200 hover:bg-rose-100 cursor-pointer"
+                        >
+                          <IconPdf className="h-3.5 w-3.5" /> PDF
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setExpandidoId(abierto ? null : r.id)}
+                          className="inline-flex flex-1 items-center justify-center rounded-xl bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 ring-1 ring-blue-200 hover:bg-blue-100 cursor-pointer"
+                        >
+                          {abierto ? 'Ocultar ítems' : 'Ver ítems'}
+                        </button>
+                      </div>
+
+                      {abierto && (
+                        <div className="grid gap-2 rounded-2xl bg-slate-50 p-3 text-xs sm:grid-cols-2">
+                          <div className="rounded-xl bg-white p-2.5 ring-1 ring-slate-200">
+                            <p className="font-bold text-sky-700">PSS-4 (Estrés)</p>
+                            <p className="mt-0.5 font-mono text-slate-700">
+                              P1:{r.pss1} · P2:{r.pss2} · P3:{r.pss3} · P4:{r.pss4}
+                            </p>
+                          </div>
+                          <div className="rounded-xl bg-white p-2.5 ring-1 ring-slate-200">
+                            <p className="font-bold text-cyan-700">GAD-2 (Ansiedad)</p>
+                            <p className="mt-0.5 font-mono text-slate-700">
+                              G1:{r.gad1} · G2:{r.gad2}
+                            </p>
+                          </div>
+                          <div className="rounded-xl bg-white p-2.5 ring-1 ring-slate-200">
+                            <p className="font-bold text-indigo-700">PHQ-2 + Ítem 9</p>
+                            <p className="mt-0.5 font-mono text-slate-700">
+                              PHQ1:{r.phq1} · PHQ2:{r.phq2} ·{' '}
+                              <span className={r.phq9 > 0 ? 'font-bold text-rose-700' : ''}>
+                                Í9:{r.phq9}
+                              </span>
+                            </p>
+                          </div>
+                          <div className="rounded-xl bg-white p-2.5 ring-1 ring-slate-200">
+                            <p className="font-bold text-blue-700">MBI-2 (Burnout)</p>
+                            <p className="mt-0.5 font-mono text-slate-700">
+                              AE:{r.mbiAe}/6 · DP:{r.mbiDp}/6
+                            </p>
+                          </div>
+                          <div className="rounded-xl bg-white p-2.5 ring-1 ring-slate-200 sm:col-span-2">
+                            <p className="font-bold text-teal-700">AUDIT-C + SUST</p>
+                            <p className="mt-0.5 font-mono text-slate-700">
+                              A1:{r.auditc1} · A2:{r.auditc2} · A3:{r.auditc3} · S1:{r.sust1}
+                            </p>
+                          </div>
+                        </div>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
+
+              {/* Vista tabla para pantallas grandes (lg+) */}
+              <div className="hidden overflow-x-auto lg:block">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
                   <tr>
-                    <th className="px-4 py-3.5">Fecha</th>
+                    <th className="w-12 px-3 py-3.5 text-center">#</th>
+                    <th className="px-4 py-3.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setOrdenFecha((prev) =>
+                            prev === 'desc' ? 'asc' : 'desc',
+                          )
+                        }
+                        title={
+                          ordenFecha === 'desc'
+                            ? 'Ordenado del más reciente al más antiguo (clic para ascendente)'
+                            : 'Ordenado del más antiguo al más reciente (clic para descendente)'
+                        }
+                        className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-wide text-slate-600 hover:text-blue-700 cursor-pointer"
+                      >
+                        <span>Fecha</span>
+                        <span className="inline-flex items-center rounded bg-slate-200/80 px-1.5 py-0.5 text-[10px] font-bold text-slate-700">
+                          {ordenFecha === 'desc' ? '↓ DESC' : '↑ ASC'}
+                        </span>
+                      </button>
+                    </th>
                     <th className="px-4 py-3.5">Residente</th>
                     <th className="px-4 py-3.5">Especialidad</th>
                     <th className="px-3 py-3.5 text-center">Estrés</th>
@@ -444,11 +658,15 @@ export function AdminPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {filtrados.map((r) => {
+                  {paginados.map((r, idx) => {
                     const abierto = expandidoId === r.id;
+                    const numeroFila = indiceInicio + idx + 1;
                     return (
                       <Fragment key={r.id}>
                         <tr className="hover:bg-slate-50/70">
+                          <td className="whitespace-nowrap px-3 py-3.5 text-center font-mono text-xs font-semibold text-slate-500">
+                            {numeroFila}
+                          </td>
                           <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs text-slate-600">
                             {formatearFecha(new Date(r.createdAt))}
                           </td>
@@ -545,7 +763,7 @@ export function AdminPage() {
                         </tr>
                         {abierto && (
                           <tr className="bg-slate-50">
-                            <td colSpan={10} className="px-4 py-4">
+                            <td colSpan={11} className="px-4 py-4">
                               <div className="grid gap-3 text-xs sm:grid-cols-5">
                                 <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200">
                                   <p className="font-bold text-sky-700">
@@ -607,6 +825,71 @@ export function AdminPage() {
                   })}
                 </tbody>
               </table>
+              </div>
+            </>
+          )}
+
+          {filtrados.length > 0 && (
+            <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/70 px-4 py-3 text-xs sm:flex-row sm:px-5">
+              <p className="text-center text-slate-600 sm:text-left">
+                Mostrando{' '}
+                <strong className="font-semibold text-slate-900">
+                  {indiceInicio + 1}–
+                  {Math.min(indiceInicio + POR_PAGINA, filtrados.length)}
+                </strong>{' '}
+                de{' '}
+                <strong className="font-semibold text-slate-900">
+                  {filtrados.length}
+                </strong>{' '}
+                registro{filtrados.length === 1 ? '' : 's'} · Página{' '}
+                <strong className="font-semibold text-slate-900">
+                  {paginaSegura}
+                </strong>{' '}
+                de {totalPaginas}
+              </p>
+
+              <div className="flex flex-wrap items-center justify-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setPaginaActual((p) => Math.max(1, p - 1))}
+                  disabled={paginaSegura <= 1}
+                  className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                >
+                  Anterior
+                </button>
+                {paginasVisibles.map((num, idx) => {
+                  const anterior = paginasVisibles[idx - 1];
+                  const mostrarPuntos = anterior && num - anterior > 1;
+                  return (
+                    <Fragment key={num}>
+                      {mostrarPuntos && (
+                        <span className="px-1 text-slate-400">…</span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setPaginaActual(num)}
+                        className={`min-w-8 rounded-lg px-2.5 py-1.5 font-semibold transition cursor-pointer ${
+                          num === paginaSegura
+                            ? 'bg-blue-700 text-white shadow-sm'
+                            : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                        }`}
+                      >
+                        {num}
+                      </button>
+                    </Fragment>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={() =>
+                    setPaginaActual((p) => Math.min(totalPaginas, p + 1))
+                  }
+                  disabled={paginaSegura >= totalPaginas}
+                  className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                >
+                  Siguiente
+                </button>
+              </div>
             </div>
           )}
         </section>

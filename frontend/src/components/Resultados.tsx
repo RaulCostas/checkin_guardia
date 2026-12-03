@@ -167,9 +167,9 @@ function TarjetaDimension({ d }: { d: DimensionResultado }) {
 
   return (
     <article className="flex flex-col rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-      <div className="flex items-start gap-4">
+      <div className="flex items-start gap-3 sm:gap-4">
         <Semaforo riesgo={d.riesgo} />
-        <div className="flex-1">
+        <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <span
               className={`flex h-7 w-7 items-center justify-center rounded-lg text-white ${tono.bg}`}

@@ -228,7 +228,7 @@ export function CheckinPage() {
     : 0;
 
   return (
-    <div className="ckg-root min-h-screen bg-slate-100 text-slate-800 flex flex-col">
+    <div className="ckg-root min-h-screen overflow-x-hidden bg-slate-100 text-slate-800 flex flex-col">
       {(pantalla === 'juego' || pantalla === 'interludio') && (
         <BarraProgreso
           respondidas={respondidas}
