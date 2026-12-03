@@ -54,12 +54,15 @@ function BarraHorizontal({
 }) {
   const widthPct = maxCount > 0 ? Math.max(4, Math.round((count / maxCount) * 100)) : 0;
   return (
-    <div className="space-y-1">
-      <div className="flex items-baseline justify-between gap-2 text-xs min-w-0">
-        <span className="min-w-0 truncate font-medium text-slate-700" title={label}>
+    <div className="min-w-0 space-y-1">
+      <div className="flex min-w-0 items-start justify-between gap-2 text-xs">
+        <span
+          className="min-w-0 flex-1 break-words font-medium leading-snug text-slate-700 sm:truncate"
+          title={label}
+        >
           {label}
         </span>
-        <span className="shrink-0 tabular-nums text-slate-500">
+        <span className="shrink-0 whitespace-nowrap tabular-nums text-slate-500">
           <strong className="font-semibold text-slate-900">{count}</strong> ({pct}%)
           {alertas && alertas > 0 ? (
             <span className="ml-1.5 rounded-full bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-700">
@@ -254,7 +257,7 @@ export function AdminEstadisticas({
 
       {/* Fila 1: Semáforo por dimensión clínica + Prioridad clínica (Donut) */}
       <div className="grid gap-4 lg:grid-cols-3">
-        <article className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200 lg:col-span-2">
+        <article className="min-w-0 overflow-hidden rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-5 lg:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="ckg-display text-base font-bold text-slate-900">
@@ -330,7 +333,7 @@ export function AdminEstadisticas({
           </div>
         </article>
 
-        <article className="flex flex-col justify-between rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+        <article className="flex min-w-0 flex-col justify-between overflow-hidden rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-5">
           <div>
             <h3 className="ckg-display text-base font-bold text-slate-900">
               Distribución por prioridad
@@ -407,7 +410,7 @@ export function AdminEstadisticas({
 
       {/* Fila 2: Edad + Año de residentado */}
       <div className="grid gap-4 md:grid-cols-2">
-        <article className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+        <article className="min-w-0 overflow-hidden rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-5">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h3 className="ckg-display text-base font-bold text-slate-900">
@@ -446,7 +449,7 @@ export function AdminEstadisticas({
           </div>
         </article>
 
-        <article className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+        <article className="min-w-0 overflow-hidden rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-5">
           <h3 className="ckg-display text-base font-bold text-slate-900">
             Año de residentado médico
           </h3>
@@ -472,7 +475,7 @@ export function AdminEstadisticas({
 
       {/* Fila 3: Universidad de procedencia + Especialidad médica */}
       <div className="grid gap-4 md:grid-cols-2">
-        <article className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+        <article className="min-w-0 overflow-hidden rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-5">
           <h3 className="ckg-display text-base font-bold text-slate-900">
             Universidad de procedencia
           </h3>
@@ -482,7 +485,7 @@ export function AdminEstadisticas({
             {stats.porUniversidad.length === 1 ? '' : 's'}
           </p>
 
-          <div className="mt-4 max-h-64 space-y-3 overflow-y-auto pr-1">
+          <div className="mt-4 max-h-64 space-y-3 overflow-y-auto overflow-x-hidden pr-1">
             {stats.porUniversidad.map((item) => (
               <BarraHorizontal
                 key={item.label}
@@ -497,7 +500,7 @@ export function AdminEstadisticas({
           </div>
         </article>
 
-        <article className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+        <article className="min-w-0 overflow-hidden rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-5">
           <h3 className="ckg-display text-base font-bold text-slate-900">
             Especialidad médica
           </h3>
@@ -507,7 +510,7 @@ export function AdminEstadisticas({
             {stats.porEspecialidad.length === 1 ? '' : 's'}
           </p>
 
-          <div className="mt-4 max-h-64 space-y-3 overflow-y-auto pr-1">
+          <div className="mt-4 max-h-64 space-y-3 overflow-y-auto overflow-x-hidden pr-1">
             {stats.porEspecialidad.map((item) => (
               <BarraHorizontal
                 key={item.label}
